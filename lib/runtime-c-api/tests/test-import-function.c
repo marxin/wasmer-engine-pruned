@@ -22,7 +22,7 @@ void print_str(wasmer_instance_context_t *ctx, int32_t ptr, int32_t len)
 {
     struct print_str_context *local_context = wasmer_trampoline_get_context();
     local_context->call_count++;
-    
+
     const wasmer_memory_t *memory = wasmer_instance_context_memory(ctx, 0);
     uint32_t mem_len = wasmer_memory_length(memory);
     uint8_t *mem_bytes = wasmer_memory_data(memory);
@@ -49,7 +49,7 @@ int main()
 
     printf("Creating trampoline buffer\n");
     wasmer_trampoline_buffer_builder_t *tbb = wasmer_trampoline_buffer_builder_new();
-    unsigned long print_str_idx = wasmer_trampoline_buffer_builder_add_function(
+    unsigned long print_str_idx = wasmer_trampoline_buffer_builder_add_context_trampoline(
         tbb,
         (wasmer_trampoline_callable_t *) print_str,
         (void *) &local_context
