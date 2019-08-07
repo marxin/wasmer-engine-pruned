@@ -7,13 +7,6 @@ use std::os::wasi::prelude::AsRawFd;
 use std::path::PathBuf;
 
 #[cfg(target_os = "wasi")]
-#[repr(C)]
-struct WasiIovec {
-    pub buf: u32,
-    pub buf_len: u32,
-}
-
-#[cfg(target_os = "wasi")]
 #[link(wasm_import_module = "wasi_unstable")]
 extern "C" {
     fn fd_allocate(fd: u32, offset: u64, length: u64) -> u16;
