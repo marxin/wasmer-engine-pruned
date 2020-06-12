@@ -1023,7 +1023,7 @@ checksum = "cccddf32554fecc6acb585f82a32a72e28b48f8c4c1883ddfeeeaa96f7d8e519"
 
 [[package]]
 name = "wasm-common"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "cranelift-entity",
  "serde",
@@ -1031,7 +1031,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "cfg-if",
  "indexmap",
@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-cache"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "blake3",
  "hex",
@@ -1064,7 +1064,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-compiler"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "enumset",
  "raw-cpuid",
@@ -1079,7 +1079,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-compiler-cranelift"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -1094,7 +1094,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-compiler-llvm"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "byteorder",
  "cc",
@@ -1116,7 +1116,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-compiler-singlepass"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "byteorder",
  "dynasm",
@@ -1133,7 +1133,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-engine"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "backtrace",
  "bincode",
@@ -1153,7 +1153,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-engine-jit"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "bincode",
  "region",
@@ -1168,7 +1168,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-engine-native"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "bincode",
  "cfg-if",
@@ -1187,7 +1187,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-runtime"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "backtrace",
  "cc",
@@ -1205,7 +1205,7 @@ dependencies = [
 
 [[package]]
 name = "wasmer-runtime-core"
-version = "0.16.2"
+version = "1.0.0-alpha.1"
 dependencies = [
  "blake3",
  "wasm-common",
