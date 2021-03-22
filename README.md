@@ -29,6 +29,8 @@
 
 [Wasmer](https://wasmer.io/) enables super lightweight containers based on [WebAssembly](https://webassembly.org/) that can run anywhere: from Desktop to the Cloud and IoT devices, and also embedded in [*any programming language*](https://github.com/wasmerio/wasmer#language-integrations).
 
+> This readme is also available in: [🇨🇳 中文 / Chinese](https://github.com/wasmerio/wasmer/blob/master/docs/cn/README.md) • [🇪🇸 Español / Spanish](https://github.com/wasmerio/wasmer/blob/master/docs/es/README.md) • [🇫🇷 Français / French](https://github.com/wasmerio/wasmer/blob/master/docs/es/README.md).
+
 ## Features
 
 * **Fast & Safe**. Wasmer runs WebAssembly at *near-native* speed in a fully sandboxed environment.
