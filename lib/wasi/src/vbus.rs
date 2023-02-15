@@ -6,172 +6,9 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 use thiserror::Error;
 
-use wasmer::Store;
 pub use wasmer_vfs::StdioMode;
 use wasmer_vfs::VirtualFile;
 use wasmer_wasi_types::wasi::{BusDataFormat, ExitCode};
-
-pub type Result<T> = std::result::Result<T, VirtualBusError>;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[repr(transparent)]
-pub struct CallDescriptor(u32);
-
-impl CallDescriptor {
-    pub fn raw(&self) -> u32 {
-        self.0
-    }
-}
-
-impl From<u32> for CallDescriptor {
-    fn from(a: u32) -> Self {
-        Self(a)
-    }
-}
-
-pub trait VirtualBus<T>: fmt::Debug + Send + Sync + 'static
-where
-    T: SpawnEnvironmentIntrinsics,
-    T: std::fmt::Debug + Send + Sync + 'static,
-{
-    /// Starts a new WAPM sub process
-    fn spawn(&self, env: T) -> SpawnOptions<T> {
-        SpawnOptions::new(Box::new(DefaultVirtualBusSpawner::default()), env)
-    }
-
-    /// Creates a listener thats used to receive BUS commands
-    fn listen(&self) -> Result<&'_ dyn VirtualBusListener> {
-        Err(VirtualBusError::Unsupported)
-    }
-}
-
-pub trait VirtualBusSpawner<T> {
-    /// Spawns a new WAPM process by its name
-    fn spawn<'a>(
-        &'a self,
-        name: String,
-        store: Store,
-        config: SpawnOptionsConfig<T>,
-        fallback: Box<dyn VirtualBusSpawner<T>>,
-    ) -> Pin<Box<dyn Future<Output = Result<BusSpawnedProcess>> + 'a>>
-    where
-        T: 'static,
-    {
-        Box::pin(async move {
-            let fallback_inner = Box::new(UnsupportedVirtualBusSpawner::default());
-            fallback.spawn(name, store, config, fallback_inner).await
-        })
-    }
-}
-
-#[derive(Debug, Default)]
-pub struct UnsupportedVirtualBusSpawner {}
-impl<T> VirtualBusSpawner<T> for UnsupportedVirtualBusSpawner {
-    fn spawn(
-        &self,
-        _name: String,
-        _store: Store,
-        _config: SpawnOptionsConfig<T>,
-        _fallback: Box<dyn VirtualBusSpawner<T>>,
-    ) -> Pin<Box<dyn Future<Output = Result<BusSpawnedProcess>>>> {
-        Box::pin(async move { Err(VirtualBusError::Unsupported) })
-    }
-}
-
-#[derive(Debug, Clone)]
-pub struct SpawnOptionsConfig<T> {
-    pub reuse: bool,
-    pub env: T,
-    pub remote_instance: Option<String>,
-    pub access_token: Option<String>,
-}
-
-pub trait SpawnEnvironmentIntrinsics {
-    fn args(&self) -> &Vec<String>;
-
-    fn preopen(&self) -> &Vec<String>;
-
-    fn stdin_mode(&self) -> StdioMode;
-
-    fn stdout_mode(&self) -> StdioMode;
-
-    fn stderr_mode(&self) -> StdioMode;
-
-    fn working_dir(&self) -> String;
-}
-
-impl<T> SpawnOptionsConfig<T>
-where
-    T: SpawnEnvironmentIntrinsics,
-{
-    pub fn reuse(&self) -> bool {
-        self.reuse
-    }
-
-    pub fn env(&self) -> &T {
-        &self.env
-    }
-
-    pub fn env_mut(&mut self) -> &mut T {
-        &mut self.env
-    }
-
-    pub fn remote_instance(&self) -> Option<&str> {
-        self.remote_instance.as_deref()
-    }
-
-    pub fn access_token(&self) -> Option<&str> {
-        self.access_token.as_deref()
-    }
-}
-
-pub struct SpawnOptions<T> {
-    spawner: Box<dyn VirtualBusSpawner<T>>,
-    conf: SpawnOptionsConfig<T>,
-}
-
-impl<T> SpawnOptions<T>
-where
-    T: SpawnEnvironmentIntrinsics,
-{
-    pub fn new(spawner: Box<dyn VirtualBusSpawner<T>>, env: T) -> Self {
-        Self {
-            spawner,
-            conf: SpawnOptionsConfig {
-                reuse: false,
-                env,
-                remote_instance: None,
-                access_token: None,
-            },
-        }
-    }
-
-    pub fn conf(self) -> SpawnOptionsConfig<T> {
-        self.conf
-    }
-
-    pub fn conf_ref(&self) -> &SpawnOptionsConfig<T> {
-        &self.conf
-    }
-
-    pub fn options(mut self, options: SpawnOptionsConfig<T>) -> Self {
-        self.conf = options;
-        self
-    }
-
-    /// Spawns a new bus instance by its reference name
-    pub fn spawn(
-        self,
-        name: String,
-        store: Store,
-        fallback: Box<dyn VirtualBusSpawner<T>>,
-    ) -> Pin<Box<dyn Future<Output = Result<BusSpawnedProcess>> + 'static>>
-    where
-        T: 'static,
-    {
-        Box::pin(async move { self.spawner.spawn(name, store, self.conf, fallback).await })
-    }
-}
 
 enum BusSpawnedProcessJoinResult {
     Active(Box<dyn VirtualBusProcess + Sync + Unpin>),
@@ -293,7 +130,7 @@ impl VirtualBusInvoked for UnsupportedBusInvoker {
     fn poll_invoked(
         self: Pin<&mut Self>,
         cx: &mut Context<'_>,
-    ) -> Poll<Result<Box<dyn VirtualBusInvocation + Sync>>> {
+    ) -> Poll<Result<Box<dyn VirtualBusInvocation + Sync>, VirtualBusError>> {
         Poll::Ready(Err(VirtualBusError::Unsupported))
     }
 }
@@ -303,7 +140,7 @@ pub trait VirtualBusInvoked: fmt::Debug + Unpin + 'static {
     fn poll_invoked(
         self: Pin<&mut Self>,
         cx: &mut Context<'_>,
-    ) -> Poll<Result<Box<dyn VirtualBusInvocation + Sync>>>;
+    ) -> Poll<Result<Box<dyn VirtualBusInvocation + Sync>, VirtualBusError>>;
 }
 pub struct VirtualBusInvokedWait {
     invoked: Box<dyn VirtualBusInvoked>,
@@ -314,7 +151,7 @@ impl VirtualBusInvokedWait {
     }
 }
 impl Future for VirtualBusInvokedWait {
-    type Output = Result<Box<dyn VirtualBusInvocation + Sync>>;
+    type Output = Result<Box<dyn VirtualBusInvocation + Sync>, VirtualBusError>;
     fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
         let invoked = Pin::new(self.invoked.deref_mut());
         invoked.poll_invoked(cx)
@@ -375,7 +212,7 @@ impl VirtualBusInvoked for InstantInvocation {
     fn poll_invoked(
         mut self: Pin<&mut Self>,
         _cx: &mut Context<'_>,
-    ) -> Poll<Result<Box<dyn VirtualBusInvocation + Sync>>> {
+    ) -> Poll<Result<Box<dyn VirtualBusInvocation + Sync>, VirtualBusError>> {
         if let Some(err) = self.err.take() {
             return Poll::Ready(Err(err));
         }
@@ -473,36 +310,6 @@ pub trait VirtualBusCalled: fmt::Debug + Send + Sync + 'static {
 
     /// Finishes the call and returns a particular response
     fn reply(&self, format: BusDataFormat, buf: Vec<u8>);
-}
-
-// /// Format that the supplied data is in
-// #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-// pub enum BusDataFormat {
-//     Raw,
-//     Bincode,
-//     MessagePack,
-//     Json,
-//     Yaml,
-//     Xml,
-//     Rkyv,
-// }
-
-#[derive(Debug, Default)]
-pub struct DefaultVirtualBus {}
-
-impl<T> VirtualBus<T> for DefaultVirtualBus
-where
-    T: SpawnEnvironmentIntrinsics,
-    T: std::fmt::Debug + Send + Sync + 'static,
-{
-}
-
-#[derive(Debug, Default)]
-pub struct DefaultVirtualBusSpawner {}
-
-impl<T> VirtualBusSpawner<T> for DefaultVirtualBusSpawner where
-    T: std::fmt::Debug + Send + Sync + 'static
-{
 }
 
 #[derive(Error, Copy, Clone, Debug, PartialEq, Eq)]
