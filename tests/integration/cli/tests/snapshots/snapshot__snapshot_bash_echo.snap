@@ -4,9 +4,9 @@ expression: snapshot
 ---
 {
   "spec": {
-    "name": null,
-    "wasm_hash": "34124ab56a8a69bc5964b05748e052d8",
+    "name": "snapshot::test_snapshot_bash_echo",
     "use_packages": [],
+    "include_webcs": [],
     "cli_args": [],
     "stdin": [
       101,
@@ -18,15 +18,17 @@ expression: snapshot
       101,
       108,
       108,
-      111
+      111,
+      10
     ],
     "debug_output": false,
-    "enable_threads": true
+    "enable_threads": true,
+    "enable_network": false
   },
   "result": {
     "Success": {
       "stdout": "hello\n",
-      "stderr": "34124ab56a8a69bc5964b05748e052d8.wasm-5.1# echo hello\n34124ab56a8a69bc5964b05748e052d8.wasm-5.1# exit\n",
+      "stderr": "test.wasm-5.1# test.wasm-5.1# exit\n",
       "exit_code": 0
     }
   }
