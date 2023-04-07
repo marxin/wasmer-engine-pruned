@@ -1,18 +1,18 @@
 ---
 source: tests/integration/cli/tests/snapshot.rs
-assertion_line: 639
+assertion_line: 590
 expression: snapshot
 ---
 {
   "spec": {
-    "name": "snapshot::test_snapshot_web_server_internal",
+    "name": "snapshot::test_snapshot_web_server_async",
     "use_packages": [
       "sharrattj/coreutils",
       "sharrattj/wasmer-sh"
     ],
     "include_webcs": [
       {
-        "name": "sharrattj/static-web-server@1.0.8"
+        "name": "sharrattj/static-web-server@1.0.92"
       },
       {
         "name": "sharrattj/wasmer-sh@1.0.63"
@@ -22,11 +22,11 @@ expression: snapshot
       }
     ],
     "cli_args": [],
-    "stdin_hash": "5341c172edb6109ca9aa44b67adc2eeb",
+    "stdin_hash": "d565078c0e804a85856a4d8f36cbe9af",
     "debug_output": false,
     "enable_threads": true,
     "enable_network": true,
-    "enable_async_threads": false
+    "enable_async_threads": true
   },
   "result": {
     "Success": {
