@@ -25,6 +25,7 @@ pub fn proc_exec<M: MemorySize>(
     args: WasmPtr<u8, M>,
     args_len: M::Offset,
 ) -> Result<(), WasiError> {
+    println!("proc_exec");
     WasiEnv::process_signals_and_exit(&mut ctx)?;
 
     // If we were just restored the stack then we were woken after a deep sleep
@@ -89,7 +90,7 @@ pub fn proc_exec<M: MemorySize>(
         std::mem::swap(vfork.env.as_mut(), ctx.data_mut());
         let mut wasi_env = *vfork.env;
         wasi_env.owned_handles.push(vfork.handle);
-        _prepare_wasi(&mut wasi_env, Some(args));
+        _prepare_wasi(&mut wasi_env, Some(args), None);
 
         // Recrod the stack offsets before we give up ownership of the wasi_env
         let stack_lower = wasi_env.layout.stack_lower;
@@ -185,7 +186,7 @@ pub fn proc_exec<M: MemorySize>(
     else {
         // Prepare the environment
         let mut wasi_env = ctx.data().clone();
-        _prepare_wasi(&mut wasi_env, Some(args));
+        _prepare_wasi(&mut wasi_env, Some(args), None);
 
         // Get a reference to the runtime
         let bin_factory = ctx.data().bin_factory.clone();
