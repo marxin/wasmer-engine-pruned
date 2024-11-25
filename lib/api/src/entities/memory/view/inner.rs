@@ -32,6 +32,13 @@ impl<'a> RuntimeMemoryView<'a> {
                     store,
                 ))
             }
+            #[cfg(feature = "wasmi")]
+            crate::RuntimeStore::Wasmi(s) => {
+                return Self::Wasmi(crate::rt::wasmi::entities::memory::view::MemoryView::new(
+                    memory.as_wasmi(),
+                    store,
+                ))
+            }
             #[cfg(feature = "v8")]
             crate::RuntimeStore::V8(s) => {
                 return Self::V8(crate::rt::v8::entities::memory::view::MemoryView::new(
@@ -130,6 +137,8 @@ impl<'a> RuntimeMemoryView<'a> {
             Self::Sys(s) => MemoryBuffer(RuntimeMemoryBuffer::Sys(s.buffer())),
             #[cfg(feature = "wamr")]
             Self::Wamr(s) => MemoryBuffer(RuntimeMemoryBuffer::Wamr(s.buffer())),
+            #[cfg(feature = "wasmi")]
+            Self::Wasmi(s) => MemoryBuffer(RuntimeMemoryBuffer::Wasmi(s.buffer())),
             #[cfg(feature = "v8")]
             Self::V8(s) => MemoryBuffer(RuntimeMemoryBuffer::V8(s.buffer())),
             #[cfg(feature = "js")]

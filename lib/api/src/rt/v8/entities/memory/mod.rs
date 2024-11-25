@@ -81,7 +81,6 @@ impl Memory {
             let delta: Pages = delta.into();
             let current = Pages(wasm_memory_size(self.handle));
 
-            eprintln!("current: {current:?}, delta: {delta:?}");
             if !wasm_memory_grow(self.handle, delta.0) {
                 Err(MemoryError::CouldNotGrow {
                     current,
