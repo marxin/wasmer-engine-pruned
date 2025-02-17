@@ -63,7 +63,7 @@ int cloexec()
 {
     int fd = open("/bin/file", O_RDONLY | O_CREAT | O_CLOEXEC);
 
-    int pid = fork();
+    int pid = vfork();
 
     if (pid == 0)
     {
